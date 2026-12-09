@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cloverhaven — vidéo de présentation (motion design)</title>
+    <!--
+      Animation pilotée image par image : window.render(t) dessine l'instant t (en secondes).
+      Rendu vidéo : node site-internet/video/render.mjs. Aperçu : ouvrir ce fichier avec ?t=12.
+      Format vertical 1080 × 1920 (TikTok, Reels, Shorts).
+    -->
+    <style>
+      :root {
+        --ink: #3d2f3f;
+        --parchment: #fff6e3;
+        --parchment-2: #f6e7bd;
+        --wood: #a3754b;
+        --wood-dark: #6b4a33;
+        --leaf: #6ea35a;
+        --leaf-dark: #4c7a4c;
+        --leaf-deep: #2e5a36;
+        --sea: #3d6c9a;
+        --sea-light: #5b8fc0;
+        --sun: #f2c14e;
+        --coral: #d8665d;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #111;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: var(--serif);
+        color: var(--ink);
+        background: var(--sea);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .px {
+        image-rendering: pixelated;
+        position: absolute;
+        transform-origin: 50% 100%;
+      }
+      .abs {
+        position: absolute;
+      }
+      /* Fonds */
+      .bg-sea {
+        background:
+          radial-gradient(circle, rgb(255 255 255 / 0.16) 0 3px, transparent 4px) var(--dots, 0 0) /
+            64px 64px,
+          linear-gradient(180deg, var(--sea-light), var(--sea));
+      }
+      .bg-parch {
+        background:
+          radial-gradient(circle, rgb(163 117 75 / 0.12) 0 3px, transparent 4px) var(--dots, 0 0) /
+            64px 64px,
+          var(--parchment);
+      }
+      .bg-leaf {
+        background:
+          radial-gradient(circle, rgb(255 255 255 / 0.12) 0 3px, transparent 4px) var(--dots, 0 0) /
+            64px 64px,
+          linear-gradient(180deg, #7cb565, var(--leaf-dark));
+      }
+      /* Titres cinétiques : mot par mot. */
+      .headline {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        font-size: 112px;
+        line-height: 1.04;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .headline .w {
+        display: inline-block;
+        margin-right: 0.24em;
+        will-change: transform, opacity;
+      }
+      .on-dark {
+        color: var(--parchment);
+        text-shadow: 0 8px 0 var(--leaf-deep);
+      }
+      .on-light {
+        color: var(--leaf-deep);
+      }
+      .sub {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        font-size: 50px;
+        line-height: 1.3;
+      }
+      .frame {
+        position: absolute;
+        border: 8px solid var(--wood-dark);
+        border-radius: 26px;
+        box-shadow:
+          0 0 0 8px var(--wood),
+          0 22px 0 8px var(--wood-dark);
+        overflow: hidden;
+        background: var(--sea);
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        image-rendering: pixelated;
+      }
+      .pill {
+        position: absolute;
+        padding: 18px 40px;
+        border-radius: 999px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .bubble {
+        position: absolute;
+        padding: 22px 34px;
+        border-radius: 28px;
+        background: var(--parchment);
+        border: 6px solid var(--wood-dark);
+        font-size: 46px;
+        white-space: nowrap;
+        transform-origin: 50% 120%;
+      }
+      .bubble::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -26px;
+        margin-left: -18px;
+        border: 18px solid transparent;
+        border-top: 22px solid var(--wood-dark);
+        border-bottom: 0;
+      }
+      .phone {
+        position: absolute;
+        width: 620px;
+        height: 1230px;
+        padding: 30px;
+        border-radius: 86px;
+        background: var(--ink);
+        box-shadow: 0 26px 0 #241b25;
+      }
+      .screen {
+        position: relative;
+        width: 560px;
+        height: 1170px;
+        border-radius: 58px;
+        overflow: hidden;
+        background: var(--parchment);
+      }
+      .screen img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 560px;
+        will-change: transform;
+      }
+      .ripple {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        margin: -60px 0 0 -60px;
+        border-radius: 50%;
+        border: 8px solid var(--leaf);
+        background: rgb(110 163 90 / 0.25);
+      }
+      .toast {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        bottom: 60px;
+        padding: 26px 30px;
+        border-radius: 22px;
+        background: #e3f0c8;
+        border: 5px solid var(--leaf-dark);
+        font-size: 36px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .soil {
+        position: absolute;
+        border-radius: 30px;
+        background: #c98d5a;
+        box-shadow:
+          inset 0 0 0 8px #a8703f,
+          0 14px 0 #7a4f2c;
+      }
+      .tilled {
+        position: absolute;
+        width: 176px;
+        height: 176px;
+        border-radius: 22px;
+        background: #8c5b34;
+        box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.15);
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(255 236 150 / 0.95), rgb(255 236 150 / 0) 65%);
+      }
+      .credits {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 46px;
+        text-align: center;
+        font-size: 28px;
+        color: rgb(255 246 227 / 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- 1. Ouverture : le trèfle, le nom -->
+      <div class="scene bg-sea" id="s1">
+        <img class="px" id="s1-clover" src="assets/favicon.svg" alt="" />
+        <div
+          class="headline on-dark"
+          id="s1-title"
+          style="top: 960px; text-align: center; font-size: 150px"
+        ></div>
+        <div
+          class="sub on-dark"
+          id="s1-sub"
+          style="top: 1190px; text-align: center; text-shadow: none"
+        >
+          Un jeu cozy multijoueur
+        </div>
+        <div
+          class="pill"
+          id="s1-badge"
+          style="background: var(--sun); font-size: 40px; top: 1330px"
+        >
+          🌱 En développement
+        </div>
+      </div>
+
+      <!-- 2. Cultivez votre île -->
+      <div class="scene bg-parch" id="s2">
+        <div class="headline on-light" id="s2-title" style="top: 170px"></div>
+        <div class="sub" id="s2-sub" style="top: 330px">
+          Semez, arrosez, récoltez.<br />Rien ne meurt, rien ne presse.
+        </div>
+        <div
+          class="soil"
+          id="s2-soil"
+          style="left: 140px; top: 690px; width: 800px; height: 290px"
+        ></div>
+        <div id="s2-plots"></div>
+        <div
+          class="frame"
+          id="s2-shot"
+          style="left: 90px; top: 1130px; width: 900px; height: 506px"
+        >
+          <img src="assets/ferme-gros-plan.png" alt="" />
+        </div>
+      </div>
+
+      <!-- 3. Croisez des plantes rares -->
+      <div class="scene bg-leaf" id="s3">
+        <div class="headline on-dark" id="s3-title" style="top: 200px"></div>
+        <div
+          class="glow"
+          id="s3-glow"
+          style="left: 240px; top: 760px; width: 600px; height: 600px"
+        ></div>
+        <img class="px" id="s3-carrot" src="assets/crop_carrot_s3_0.png" alt="" />
+        <img class="px" id="s3-potato" src="assets/crop_potato_s3_0.png" alt="" />
+        <img class="px" id="s3-seed" src="assets/item_seed_racinelle_icon_0.png" alt="" />
+        <div id="s3-sparkles"></div>
+        <div
+          class="sub on-dark"
+          id="s3-plus"
+          style="top: 990px; text-align: center; font-size: 120px; text-shadow: none"
+        >
+          +
+        </div>
+        <div
+          class="pill"
+          id="s3-label"
+          style="background: var(--parchment); font-size: 46px; top: 1440px"
+        >
+          ✦ Racinelle, hybride rare
+        </div>
+      </div>
+
+      <!-- 4. La Place de l'Archipel -->
+      <div class="scene bg-sea" id="s4">
+        <div class="headline on-dark" id="s4-title" style="top: 170px"></div>
+        <div class="sub on-dark" id="s4-sub" style="top: 460px; text-shadow: none">
+          Discutez, saluez, visitez leurs îles.
+        </div>
+        <div class="frame" id="s4-shot" style="left: 60px; top: 680px; width: 960px; height: 900px">
+          <img id="s4-img" src="assets/place.png" alt="" />
+        </div>
+        <div class="bubble" id="s4-b1">Bonjour la Place ! 👋</div>
+        <div class="bubble" id="s4-b2">Tu viens voir mon île ? 🌻</div>
+        <div id="s4-hearts"></div>
+      </div>
+
+      <!-- 5. Le site -->
+      <div class="scene bg-parch" id="s5">
+        <div class="headline on-light" id="s5-title" style="top: 110px; font-size: 100px"></div>
+        <div class="phone" id="s5-phone" style="left: 230px; top: 480px">
+          <div class="screen">
+            <img id="s5-site" src="assets/site-mobile.png" alt="" />
+            <div class="ripple" id="s5-ripple"></div>
+            <div class="toast" id="s5-toast">Merci ! Votre message est bien arrivé 🍀</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Fin -->
+      <div class="scene bg-sea" id="s6">
+        <img class="px" id="s6-clover" src="assets/favicon.svg" alt="" />
+        <div
+          class="headline on-dark"
+          id="s6-title"
+          style="top: 640px; text-align: center; font-size: 140px"
+        >
+          Cloverhaven
+        </div>
+        <div
+          class="sub on-dark"
+          id="s6-sub"
+          style="top: 840px; text-align: center; text-shadow: none"
+        >
+          Cultivez, croisez, partagez.
+        </div>
+        <div
+          class="pill"
+          id="s6-cta"
+          style="
+            background: var(--leaf);
+            color: var(--parchment);
+            font-size: 50px;
+            top: 1010px;
+            box-shadow: 0 10px 0 var(--leaf-deep);
+          "
+        >
+          Être prévenu·e de la sortie
+        </div>
+        <div
+          class="sub on-dark"
+          id="s6-link"
+          style="top: 1150px; text-align: center; font-size: 42px; text-shadow: none"
+        >
+          👉 Le site : lien en bio
+        </div>
+        <div
+          class="abs"
+          id="s6-ground"
+          style="
+            left: 0;
+            right: 0;
+            top: 1560px;
+            height: 360px;
+            background: #4e8a44;
+            border-top: 14px solid #3c6e36;
+          "
+        ></div>
+        <div id="s6-decor"></div>
+        <img class="px" id="s6-avatar" src="assets/avatar_walk-right_0.png" alt="" />
+        <div class="credits">Graphismes du prototype : Kenmi &amp; Anokolisa</div>
+      </div>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------ Outils de mouvement
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const easeOutCubic = (k) => 1 - (1 - k) ** 3;
+      const easeInCubic = (k) => k ** 3;
+      const easeInOut = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+      const easeOutBack = (k, s = 1.7) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
+      const $ = (id) => document.getElementById(id);
+      const set = (el, css) => Object.assign(el.style, css);
+
+      /** Visibilité d'une scène : entrée en glissant vers le haut, sortie en glissant au-dessus. */
+      function scene(el, t, start, end, fade = 0.45) {
+        const enter = easeOutCubic(seg(t, start, start + fade));
+        const leave = easeInCubic(seg(t, end - fade, end));
+        const visible = t >= start && t <= end;
+        set(el, {
+          opacity: visible ? Math.min(enter, 1 - leave) : 0,
+          transform: `translateY(${(1 - enter) * 120 - leave * 120}px) scale(${1 - leave * 0.04})`,
+          display: visible ? 'block' : 'none',
+        });
+        return visible;
+      }
+
+      /** Titre mot par mot : chaque mot monte et apparaît, avec un léger décalage. */
+      function words(el, text) {
+        el.innerHTML = text
+          .split(' ')
+          .map((w) => `<span class="w">${w}</span>`)
+          .join('');
+        return [...el.querySelectorAll('.w')];
+      }
+      function kinetic(list, t, start, step = 0.09, dur = 0.5) {
+        list.forEach((w, i) => {
+          const k = seg(t, start + i * step, start + i * step + dur);
+          set(w, {
+            opacity: easeOutCubic(k),
+            transform: `translateY(${(1 - easeOutBack(k, 1.4)) * 80}px) rotate(${(1 - k) * 4}deg)`,
+          });
+        });
+      }
+
+      /** Image pixel art : taille native × échelle, placée par son pied (centre bas). */
+      function sprite(el, cx, footY, scale) {
+        const w = el.naturalWidth * scale;
+        const h = el.naturalHeight * scale;
+        set(el, {
+          width: `${w}px`,
+          height: `${h}px`,
+          left: `${cx - w / 2}px`,
+          top: `${footY - h}px`,
+        });
+      }
+      const img = (src, cls = 'px') => {
+        const i = document.createElement('img');
+        i.className = cls;
+        i.src = src;
+        i.alt = '';
+        return i;
+      };
+
+      // ------------------------------------------------------------ Construction
+      const T = {
+        s1: [0, 3.6],
+        s2: [3.4, 8.2],
+        s3: [8.0, 11.9],
+        s4: [11.7, 15.9],
+        s5: [15.7, 22.0],
+        s6: [21.8, 26.5],
+      };
+      const DURATION = 26.5;
+
+      const s1Title = words($('s1-title'), 'Cloverhaven');
+      const s2Title = words($('s2-title'), 'Cultivez votre île');
+      const s3Title = words($('s3-title'), 'Croisez des plantes rares');
+      const s4Title = words($('s4-title'), 'Retrouvez vos amis');
+      const s5Title = words($('s5-title'), 'Tout est sur le site');
+
+      // Lettres du nom, une à une.
+      $('s1-title').innerHTML = [...'Cloverhaven']
+        .map((c) => `<span class="w" style="margin:0">${c}</span>`)
+        .join('');
+      const s1Letters = [...$('s1-title').querySelectorAll('.w')];
+
+      // Parcelle : trois cultures qui poussent, chacune sur sa terre labourée.
+      const plots = [
+        { x: 290, species: 'carrot', delay: 0 },
+        { x: 540, species: 'potato', delay: 0.25 },
+        { x: 790, species: 'carrot', delay: 0.5 },
+      ].map((p) => {
+        const soil = document.createElement('div');
+        soil.className = 'tilled';
+        $('s2-plots').append(soil);
+        set(soil, { left: `${p.x - 88}px`, top: `${745}px` });
+        const stages = [0, 1, 2, 3].map((s) => {
+          const i = img(`assets/crop_${p.species}_s${s}_0.png`);
+          $('s2-plots').append(i);
+          return i;
+        });
+        return { ...p, soil, stages };
+      });
+
+      // Étincelles de l'hybride.
+      const sparkles = Array.from({ length: 10 }, (_, i) => {
+        const s = img(`assets/fx_sparkle_loop_${i % 4}.png`);
+        $('s3-sparkles').append(s);
+        return { el: s, angle: (i / 10) * Math.PI * 2 + 0.3, dist: 260 + (i % 3) * 60 };
+      });
+      const sparkleFrames = [0, 1, 2, 3].map((i) => `assets/fx_sparkle_loop_${i}.png`);
+
+      // Cœurs de la Place.
+      const hearts = Array.from({ length: 6 }, (_, i) => {
+        const h = document.createElement('div');
+        h.className = 'abs';
+        h.textContent = i % 2 ? '❤️' : '👋';
+        h.style.fontSize = '64px';
+        $('s4-hearts').append(h);
+        return { el: h, x: 220 + i * 120, delay: i * 0.18 };
+      });
+
+      // Décor de fin : arbres et fleurs sur la bande d'herbe.
+      const decor = [
+        ['decor_tree_v0_0', 150, 1690, 5],
+        ['decor_tree-small_v0_0', 930, 1660, 5],
+        ['decor_bush_v0_0', 330, 1640, 5],
+        ['decor_flowers-red_v0_0', 760, 1650, 5],
+        ['decor_flowers-red_v0_0', 560, 1700, 5],
+        ['decor_lamp_v0_0', 1000, 1720, 5],
+      ].map(([name, x, foot, scale]) => {
+        const i = img(`assets/${name}.png`);
+        $('s6-decor').append(i);
+        return { el: i, x, foot, scale };
+      });
+      const walkFrames = [0, 1, 2, 3, 4, 5].map((i) => `assets/avatar_walk-right_${i}.png`);
+      const idleFrames = [0, 1, 2, 3, 4, 5].map((i) => `assets/avatar_idle-down_${i}.png`);
+
+      // ------------------------------------------------------------ Rendu d'un instant
+      window.render = (t) => {
+        const dots = `${-t * 18}px ${t * 10}px`;
+        document.querySelectorAll('.scene').forEach((s) => s.style.setProperty('--dots', dots));
+
+        // 1. Ouverture
+        if (scene($('s1'), t, ...T.s1, 0.01)) {
+          const k = seg(t, 0.15, 1.0);
+          const size = 300 * easeOutBack(k, 2.2);
+          set($('s1-clover'), {
+            width: `${size}px`,
+            height: `${size}px`,
+            left: `${540 - size / 2}px`,
+            top: `${590 - size / 2 + Math.sin(t * 2.4) * 10}px`,
+            transform: `rotate(${(1 - easeOutCubic(k)) * -120 + Math.sin(t * 1.6) * 3}deg)`,
+            transformOrigin: '50% 50%',
+          });
+          s1Letters.forEach((l, i) => {
+            const kk = seg(t, 0.75 + i * 0.05, 1.25 + i * 0.05);
+            set(l, {
+              opacity: easeOutCubic(kk),
+              transform: `translateY(${(1 - easeOutBack(kk, 2)) * 120}px)`,
+            });
+          });
+          set($('s1-sub'), {
+            opacity: easeOutCubic(seg(t, 1.6, 2.1)),
+            transform: `translateY(${(1 - easeOutCubic(seg(t, 1.6, 2.1))) * 30}px)`,
+          });
+          const b = easeOutBack(seg(t, 2.0, 2.5), 2);
+          set($('s1-badge'), { left: '50%', transform: `translateX(-50%) scale(${b})` });
+        }
+
+        // 2. Cultivez votre île
+        if (scene($('s2'), t, ...T.s2)) {
+          const t0 = T.s2[0];
+          kinetic(s2Title, t, t0 + 0.25);
+          set($('s2-sub'), { opacity: easeOutCubic(seg(t, t0 + 0.7, t0 + 1.1)) });
+          const soilK = easeOutBack(seg(t, t0 + 0.5, t0 + 0.9), 1.6);
+          set($('s2-soil'), { transform: `scaleX(${soilK})` });
+          plots.forEach((p) => {
+            set(p.soil, {
+              transform: `scale(${easeOutBack(seg(t, t0 + 0.7 + p.delay, t0 + 1.0 + p.delay))})`,
+            });
+            // Un stade toutes les 0,55 s, avec un petit « pop » à chaque fois.
+            const start = t0 + 1.1 + p.delay;
+            const stage = Math.max(-1, Math.min(3, Math.floor((t - start) / 0.55)));
+            const since = (t - start) % 0.55;
+            const pop = stage >= 0 ? 1 + 0.25 * Math.max(0, 1 - since / 0.22) : 0;
+            p.stages.forEach((el, s) => {
+              el.style.display = s === stage ? 'block' : 'none';
+              sprite(el, p.x, 900, 9 * pop);
+              el.style.transform = `rotate(${Math.sin(t * 3 + p.x) * 3}deg)`;
+            });
+          });
+          const shot = easeOutCubic(seg(t, t0 + 2.2, t0 + 2.9));
+          set($('s2-shot'), {
+            opacity: shot,
+            transform: `translateY(${(1 - shot) * 220}px) rotate(${(1 - shot) * -5}deg)`,
+          });
+        }
+
+        // 3. Croisez des plantes rares
+        if (scene($('s3'), t, ...T.s3)) {
+          const t0 = T.s3[0];
+          kinetic(s3Title, t, t0 + 0.25, 0.08);
+          const approach = easeInOut(seg(t, t0 + 0.9, t0 + 1.9));
+          const merged = t > t0 + 1.9;
+          const bob = Math.sin(t * 4) * 8;
+          sprite($('s3-carrot'), lerp(220, 470, approach), 1180 + bob, 12);
+          sprite($('s3-potato'), lerp(860, 610, approach), 1180 - bob, 12);
+          for (const id of ['s3-carrot', 's3-potato']) $(id).style.opacity = merged ? 0 : 1;
+          set($('s3-plus'), {
+            opacity: merged ? 0 : 1 - approach,
+            transform: `scale(${1 + approach * 0.4})`,
+          });
+          const pop = easeOutBack(seg(t, t0 + 1.9, t0 + 2.4), 2.4);
+          sprite($('s3-seed'), 540, 1280, 22 * pop);
+          $('s3-seed').style.transform = `rotate(${Math.sin(t * 3) * 5}deg)`;
+          $('s3-seed').style.opacity = merged ? 1 : 0;
+          const glow = merged
+            ? easeOutCubic(seg(t, t0 + 1.9, t0 + 2.3)) * (0.85 + Math.sin(t * 5) * 0.15)
+            : 0;
+          set($('s3-glow'), { opacity: glow, transform: `scale(${0.6 + glow * 0.5})` });
+          const burst = seg(t, t0 + 1.9, t0 + 3.2);
+          const frame = Math.floor(t * 8) % 4;
+          sparkles.forEach((s, i) => {
+            s.el.src = sparkleFrames[(frame + i) % 4];
+            const d = easeOutCubic(burst) * s.dist;
+            const fade = merged ? 1 - seg(burst, 0.7, 1) : 0;
+            sprite(s.el, 540 + Math.cos(s.angle) * d, 1060 + Math.sin(s.angle) * d * 0.8, 8);
+            s.el.style.opacity = fade;
+          });
+          const lab = easeOutBack(seg(t, t0 + 2.3, t0 + 2.8), 1.8);
+          set($('s3-label'), { left: '50%', transform: `translateX(-50%) scale(${lab})` });
+        }
+
+        // 4. La Place de l'Archipel
+        if (scene($('s4'), t, ...T.s4)) {
+          const t0 = T.s4[0];
+          kinetic(s4Title, t, t0 + 0.25);
+          set($('s4-sub'), { opacity: easeOutCubic(seg(t, t0 + 0.7, t0 + 1.1)) });
+          const shot = easeOutCubic(seg(t, t0 + 0.4, t0 + 1.1));
+          set($('s4-shot'), { opacity: shot, transform: `scale(${0.9 + shot * 0.1})` });
+          // Lent travelling vers la place.
+          const zoom = 1.35 + seg(t, t0, T.s4[1]) * 0.25;
+          set($('s4-img'), {
+            transform: `scale(${zoom}) translate(${-2 - seg(t, t0, T.s4[1]) * 4}%, 6%)`,
+          });
+          const b1 = easeOutBack(seg(t, t0 + 1.3, t0 + 1.7), 2);
+          set($('s4-b1'), {
+            left: '90px',
+            top: '1270px',
+            transform: `scale(${b1})`,
+            opacity: b1 > 0 ? 1 : 0,
+          });
+          const b2 = easeOutBack(seg(t, t0 + 2.2, t0 + 2.6), 2);
+          set($('s4-b2'), {
+            left: '400px',
+            top: '1420px',
+            transform: `scale(${b2})`,
+            opacity: b2 > 0 ? 1 : 0,
+          });
+          hearts.forEach((h) => {
+            const k = seg(t, t0 + 2.6 + h.delay, t0 + 3.9 + h.delay);
+            set(h.el, {
+              left: `${h.x + Math.sin(k * 6 + h.x) * 30}px`,
+              top: `${1560 - easeOutCubic(k) * 420}px`,
+              opacity: k > 0 ? Math.sin(k * Math.PI) : 0,
+              transform: `scale(${0.6 + k * 0.6})`,
+            });
+          });
+        }
+
+        // 5. Le site, défilé dans un téléphone
+        if (scene($('s5'), t, ...T.s5)) {
+          const t0 = T.s5[0];
+          kinetic(s5Title, t, t0 + 0.25);
+          const ph = easeOutBack(seg(t, t0 + 0.2, t0 + 0.9), 1.3);
+          set($('s5-phone'), {
+            transform: `translateY(${(1 - ph) * 900}px) rotate(${(1 - ph) * 8}deg)`,
+          });
+          // Défilement (en pixels CSS du site, largeur 390) : accueil → le jeu → plateformes → formulaire.
+          const stops = [
+            [t0 + 1.0, 0],
+            [t0 + 1.8, 1830],
+            [t0 + 2.7, 1830],
+            [t0 + 3.3, 4380],
+            [t0 + 3.9, 4380],
+            [t0 + 4.5, 7390],
+          ];
+          let y = stops[0][1];
+          for (let i = 1; i < stops.length; i++) {
+            const [ta, ya] = stops[i - 1];
+            const [tb, yb] = stops[i];
+            if (t >= ta) y = lerp(ya, yb, easeInOut(seg(t, ta, tb)));
+          }
+          const scale = 560 / 390;
+          set($('s5-site'), { transform: `translateY(${-y * scale}px)` });
+          // Toucher sur « Envoyer le message », puis le message de remerciement.
+          const tap = seg(t, t0 + 4.8, t0 + 5.3);
+          set($('s5-ripple'), {
+            left: `${145 * scale}px`,
+            top: `${(7989 - 7390) * scale}px`,
+            opacity: tap > 0 && tap < 1 ? 1 - tap : 0,
+            transform: `scale(${0.4 + tap * 1.4})`,
+          });
+          const toast = easeOutBack(seg(t, t0 + 5.2, t0 + 5.6), 1.6);
+          set($('s5-toast'), {
+            opacity: toast > 0 ? 1 : 0,
+            transform: `translateY(${(1 - toast) * 200}px)`,
+          });
+        }
+
+        // 6. Fin
+        if (scene($('s6'), t, T.s6[0], T.s6[1] + 1)) {
+          const t0 = T.s6[0];
+          const k = easeOutBack(seg(t, t0 + 0.1, t0 + 0.8), 2);
+          const size = 230 * k;
+          set($('s6-clover'), {
+            width: `${size}px`,
+            height: `${size}px`,
+            left: `${540 - size / 2}px`,
+            top: `${470 - size / 2 + Math.sin(t * 2.4) * 8}px`,
+            transform: `rotate(${Math.sin(t * 1.8) * 4}deg)`,
+            transformOrigin: '50% 50%',
+          });
+          const title = easeOutCubic(seg(t, t0 + 0.4, t0 + 0.9));
+          set($('s6-title'), { opacity: title, transform: `translateY(${(1 - title) * 60}px)` });
+          set($('s6-sub'), { opacity: easeOutCubic(seg(t, t0 + 0.8, t0 + 1.2)) });
+          const cta = easeOutBack(seg(t, t0 + 1.1, t0 + 1.6), 2);
+          const pulse = t > t0 + 1.8 ? 1 + Math.sin((t - t0) * 5) * 0.03 : 1;
+          set($('s6-cta'), { left: '50%', transform: `translateX(-50%) scale(${cta * pulse})` });
+          set($('s6-link'), { opacity: easeOutCubic(seg(t, t0 + 1.6, t0 + 2.0)) });
+          const ground = easeOutCubic(seg(t, t0 + 0.2, t0 + 0.8));
+          set($('s6-ground'), { transform: `translateY(${(1 - ground) * 360}px)` });
+          decor.forEach((d, i) => {
+            const kk = easeOutBack(seg(t, t0 + 0.5 + i * 0.08, t0 + 0.9 + i * 0.08), 2);
+            sprite(d.el, d.x, d.foot + (1 - ground) * 360, d.scale * kk);
+          });
+          // Le personnage arrive en marchant, puis s'arrête au centre, face à nous.
+          const arrived = t > t0 + 3.0;
+          const walkX = lerp(-120, 560, easeOutCubic(seg(t, t0 + 0.6, t0 + 3.0)));
+          $('s6-avatar').src = arrived
+            ? idleFrames[Math.floor(t * 6) % 6]
+            : walkFrames[Math.floor(t * 10) % 6];
+          sprite($('s6-avatar'), walkX, 1760, 7);
+        }
+      };
+
+      window.DURATION = DURATION;
+      window.ready = Promise.all(
+        [...document.images].map((i) =>
+          i.complete ? Promise.resolve() : new Promise((r) => (i.onload = i.onerror = r)),
+        ),
+      ).then(() => document.fonts.ready);
+
+      // Aperçu dans un navigateur : ?t=12 fige l'instant ; sinon lecture en boucle.
+      const fixed = new URLSearchParams(location.search).get('t');
+      window.ready.then(() => {
+        if (window.__RENDERING__) return;
+        if (fixed !== null) return window.render(Number(fixed));
+        const start = performance.now();
+        const loop = (now) => {
+          window.render(((now - start) / 1000) % DURATION);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      });
+    </script>
+  </body>
+</html>

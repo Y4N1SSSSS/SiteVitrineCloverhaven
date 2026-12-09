@@ -1,0 +1,15 @@
+{
+  "name": "cloverhaven-site",
+  "private": true,
+  "type": "module",
+  "description": "Site vitrine de Cloverhaven (sans dépendance).",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "messages": "node scripts/messages.mjs",
+    "favicon": "node scripts/favicon.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

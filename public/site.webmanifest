@@ -1,0 +1,12 @@
+{
+  "name": "Cloverhaven",
+  "short_name": "Cloverhaven",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#3d6c9a",
+  "background_color": "#fff6e3",
+  "display": "standalone",
+  "start_url": "/"
+}

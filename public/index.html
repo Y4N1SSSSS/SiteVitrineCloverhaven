@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cloverhaven — jeu cozy multijoueur en développement</title>
+    <meta
+      name="description"
+      content="Cloverhaven : cultivez votre île, croisez des plantes rares, décorez et retrouvez les autres joueurs sur la Place de l’Archipel. Jeu cozy multijoueur en développement, sur navigateur PC et mobile."
+    />
+    <meta name="theme-color" content="#3d6c9a" />
+    <meta property="og:title" content="Cloverhaven — jeu cozy multijoueur en développement" />
+    <meta
+      property="og:description"
+      content="Cultivez votre île, croisez des plantes rares et retrouvez les autres joueurs sur la Place de l’Archipel."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/ferme.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/main.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="Cloverhaven, accueil">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          Cloverhaven
+        </a>
+        <nav class="nav" aria-label="Navigation principale">
+          <a href="#le-jeu">Le jeu</a>
+          <a href="#plateformes">Plateformes</a>
+          <a href="#avancement">Avancement</a>
+          <a class="btn nav-cta" href="#contact"
+            ><span class="long">Me tenir au courant</span><span class="short">Contact</span></a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <div class="hero">
+        <div class="wrap">
+          <div>
+            <span class="badge">🌱 En développement — prototype jouable</span>
+            <h1>Cloverhaven</h1>
+            <p class="lead">
+              Cultivez votre île, croisez des plantes rares, décorez à votre goût et retrouvez les
+              autres joueurs sur la Place de l’Archipel.
+            </p>
+            <div class="actions">
+              <a class="btn" href="#contact">Être prévenu·e de la sortie</a>
+              <a class="btn ghost" href="#le-jeu">Découvrir le jeu</a>
+            </div>
+            <p class="note">
+              Un jeu cozy multijoueur, zéro stress, sur navigateur PC et téléphone. Steam viendra
+              plus tard.
+            </p>
+          </div>
+          <figure class="frame">
+            <img
+              src="/images/ferme.png"
+              width="1280"
+              height="720"
+              alt="Capture du jeu : un personnage au bord de sa parcelle, où poussent des carottes, des pommes de terre et des laitues, au milieu d’une île verdoyante."
+            />
+          </figure>
+        </div>
+      </div>
+
+      <section aria-labelledby="promesse">
+        <div class="wrap">
+          <h2 class="section-title" id="promesse">Un jeu doux, à votre rythme</h2>
+          <p class="section-lead">
+            Entre la ferme paisible et le petit village où l’on passe voir ses voisins : Cloverhaven
+            se joue quelques minutes ou une soirée, seul ou avec d’autres.
+          </p>
+          <ul class="promises">
+            <li class="paper">
+              <span class="icon" aria-hidden="true">🌿</span>
+              <h3>Zéro stress</h3>
+              <p>
+                Rien ne meurt, rien ne presse. Une plante attend sagement qu’on l’arrose, même après
+                une semaine d’absence.
+              </p>
+            </li>
+            <li class="paper">
+              <span class="icon" aria-hidden="true">✦</span>
+              <h3>Collection et fierté</h3>
+              <p>
+                Croisez des plantes pour obtenir des hybrides rares, décorez votre île et montrez-la
+                aux autres.
+              </p>
+            </li>
+            <li class="paper">
+              <span class="icon" aria-hidden="true">⛵</span>
+              <h3>Un lieu de rendez-vous</h3>
+              <p>
+                On y passe pour voir du monde autant que pour jouer : on discute, on se salue, on
+                visite les îles des amis.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="le-jeu" aria-labelledby="titre-jeu">
+        <div class="wrap">
+          <h2 class="section-title" id="titre-jeu">Ce que vous ferez sur votre île</h2>
+          <p class="section-lead">
+            Des images du prototype actuel : tout ce que vous voyez ici fonctionne déjà, en ligne et
+            à plusieurs.
+          </p>
+          <div class="features">
+            <article class="feature">
+              <figure class="frame">
+                <img
+                  src="/images/ferme-gros-plan.png"
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  alt="Gros plan sur la parcelle : carottes, pommes de terre et laitues à différents stades de croissance, la terre arrosée plus sombre."
+                />
+              </figure>
+              <div>
+                <h3>Cultiver et croiser des plantes</h3>
+                <p>
+                  Labourez, semez, arrosez, récoltez. Une plante pousse d’un stade par jour de jeu
+                  où elle a été arrosée : un nouveau jour commence deux fois par jour réel.
+                </p>
+                <ul>
+                  <li>
+                    De vraies plantes : carottes, pommes de terre, laitues… et d’autres à venir.
+                  </li>
+                  <li>
+                    Semez deux parents compatibles côte à côte : à maturité, une graine d’<strong
+                      >hybride</strong
+                    >
+                    peut apparaître, comme la Racinelle dorée.
+                  </li>
+                  <li>Vos voisins peuvent arroser vos plantes : ça aide les hybrides !</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="feature">
+              <figure class="frame">
+                <img
+                  src="/images/boutique.png"
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  alt="L’intérieur de la graineterie de Margot, avec la fenêtre de l’échoppe ouverte sur les offres du jour."
+                />
+              </figure>
+              <div>
+                <h3>La graineterie de Margot</h3>
+                <p>
+                  Chaque île a sa boutique. Margot rachète vos récoltes, vend les graines de base,
+                  et propose chaque jour trois offres spéciales : graines rares, fleurs en pot,
+                  bancs en rondin…
+                </p>
+                <ul>
+                  <li>Les décorations achetées se posent librement sur l’herbe de votre île.</li>
+                  <li>
+                    Les mêmes offres du jour pour tout le monde : de quoi en parler entre voisins.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="feature">
+              <figure class="frame">
+                <img
+                  src="/images/place.png"
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  alt="La Place de l’Archipel : deux joueurs sur la grande place pavée, l’un demande des graines dans une bulle, l’autre salue."
+                />
+              </figure>
+              <div>
+                <h3>La Place de l’Archipel</h3>
+                <p>
+                  Prenez le ponton au bout de votre chemin pour rejoindre la Place, le cœur social
+                  du jeu.
+                </p>
+                <ul>
+                  <li>Discutez en bulles, avec un journal des messages, et saluez d’une emote.</li>
+                  <li>
+                    Visitez les îles des joueurs connectés, arrosez une plante par jour chez chacun
+                    et signez leur livre d’or.
+                  </li>
+                  <li>Vous préférez être tranquille ? Fermez vos visites d’un geste.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <div class="coming paper">
+            <h3>Une économie entre joueurs <span class="soon">Bientôt</span></h3>
+            <p>
+              Le troc direct entre deux joueurs, puis la Halle des enchères pour vendre vos hybrides
+              les plus rares, sans triche possible : tout est vérifié par le serveur. Les ateliers
+              (moulin, four, menuiserie) et les esprits compagnons suivront.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="plateformes" aria-labelledby="titre-plateformes">
+        <div class="wrap platforms">
+          <div class="phone">
+            <img
+              src="/images/place-mobile.png"
+              width="390"
+              height="664"
+              loading="lazy"
+              alt="Le jeu sur un téléphone : la Place de l’Archipel, une bulle de discussion et les boutons d’emotes."
+            />
+          </div>
+          <div>
+            <h2 class="section-title" id="titre-plateformes">Un seul compte, partout</h2>
+            <p class="section-lead tight">
+              Le même jeu et la même progression sur ordinateur et sur téléphone, sans rien
+              installer.
+            </p>
+            <ul class="platform-list">
+              <li class="paper">
+                <span class="icon" aria-hidden="true">💻</span>
+                <span
+                  ><strong>Navigateur sur PC</strong>Clavier et souris, touches
+                  reconfigurables.</span
+                >
+              </li>
+              <li class="paper">
+                <span class="icon" aria-hidden="true">📱</span>
+                <span
+                  ><strong>Navigateur sur téléphone</strong>Au toucher, pincez pour zoomer,
+                  interface pensée pour le pouce.</span
+                >
+              </li>
+              <li class="paper">
+                <span class="icon" aria-hidden="true">🎮</span>
+                <span><strong>Steam</strong>Plus tard, avec le même compte.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="avancement" aria-labelledby="titre-avancement">
+        <div class="wrap">
+          <h2 class="section-title" id="titre-avancement">Où en est le projet ?</h2>
+          <p class="section-lead">
+            Cloverhaven est un projet indépendant, construit étape par étape. Chaque étape se
+            termine par une version jouable.
+          </p>
+          <ol class="roadmap">
+            <li class="paper done">
+              <span class="dot" aria-hidden="true">✓</span>
+              <div>
+                <span class="status">Terminé</span>
+                <h3>Les fondations</h3>
+                <p>
+                  Comptes, île explorable au clic, au toucher et au clavier, sur PC et téléphone.
+                </p>
+              </div>
+            </li>
+            <li class="paper done">
+              <span class="dot" aria-hidden="true">✓</span>
+              <div>
+                <span class="status">Terminé</span>
+                <h3>La ferme</h3>
+                <p>
+                  Cultures, croissance au fil des jours, hybridation, inventaire, la boutique de
+                  Margot.
+                </p>
+              </div>
+            </li>
+            <li class="paper done">
+              <span class="dot" aria-hidden="true">✓</span>
+              <div>
+                <span class="status">Terminé</span>
+                <h3>La Place de l’Archipel et les visites</h3>
+                <p>
+                  Jouer à plusieurs, discuter, visiter les îles, arroser chez les voisins, livre
+                  d’or.
+                </p>
+              </div>
+            </li>
+            <li class="paper next">
+              <span class="dot" aria-hidden="true">4</span>
+              <div>
+                <span class="status">Prochaine étape</span>
+                <h3>Le troc</h3>
+                <p>Échanger objets et pièces directement entre deux joueurs, en toute sécurité.</p>
+              </div>
+            </li>
+            <li class="paper next">
+              <span class="dot" aria-hidden="true">5</span>
+              <div>
+                <span class="status">À venir</span>
+                <h3>La Halle des enchères</h3>
+                <p>Vendre et acheter entre joueurs : prix fixe ou enchères.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="contact" aria-labelledby="titre-contact">
+        <div class="wrap contact">
+          <div>
+            <h2 class="section-title" id="titre-contact">Envie d’en être ?</h2>
+            <p class="section-lead">
+              Écrivez-nous pour tester le prototype, être prévenu·e de la sortie, ou simplement
+              donner votre avis. Nous répondons à chaque message.
+            </p>
+            <p>
+              Vos données servent uniquement à vous répondre : ni publicité, ni revente.
+              <a href="/mentions-legales.html#donnees">En savoir plus</a>.
+            </p>
+          </div>
+
+          <form class="paper" id="contact-form" action="/api/contact" method="post" novalidate>
+            <div class="field">
+              <label for="name">Votre nom ou pseudo</label>
+              <input
+                id="name"
+                name="name"
+                autocomplete="name"
+                maxlength="80"
+                required
+                aria-describedby="name-error"
+              />
+              <p class="error" id="name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="email">Votre adresse e-mail</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                required
+                aria-describedby="email-error"
+              />
+              <p class="error" id="email-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="subject">Sujet</label>
+              <select id="subject" name="subject" required aria-describedby="subject-error">
+                <option value="test">Je veux tester le jeu</option>
+                <option value="news">Être prévenu·e de la sortie</option>
+                <option value="presse">Presse ou partenariat</option>
+                <option value="autre">Autre chose</option>
+              </select>
+              <p class="error" id="subject-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="message">Votre message</label>
+              <textarea
+                id="message"
+                name="message"
+                maxlength="2000"
+                required
+                aria-describedby="message-hint message-error"
+              ></textarea>
+              <span class="hint" id="message-hint"
+                >Sur quel appareil jouez-vous ? Qu’aimeriez-vous trouver dans le jeu ?</span
+              >
+              <p class="error" id="message-error" aria-live="polite"></p>
+            </div>
+            <div class="trap" aria-hidden="true">
+              <label for="website">Ne pas remplir ce champ</label>
+              <input id="website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <label class="check">
+              <input
+                type="checkbox"
+                name="consent"
+                id="consent"
+                required
+                aria-describedby="consent-error"
+              />
+              <span
+                >J’accepte que mes informations soient utilisées pour me répondre, comme décrit dans
+                la <a href="/mentions-legales.html#donnees">politique de confidentialité</a>.</span
+              >
+            </label>
+            <p class="error" id="consent-error" aria-live="polite"></p>
+            <button class="btn submit" type="submit">Envoyer le message</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© 2026 Cloverhaven — projet indépendant en développement.</p>
+        <nav class="links" aria-label="Informations légales">
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/mentions-legales.html#donnees">Confidentialité</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <p class="credits">
+          Graphismes du prototype : Kenmi (Cute Fantasy RPG) et Anokolisa (Pixel Crawler), utilisés
+          selon leurs licences. Captures d’écran du jeu en cours de développement.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
