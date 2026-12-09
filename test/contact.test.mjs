@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createRateLimiter, validateContact } from '../lib/contact.mjs';
-import { createSiteServer } from '../server.mjs';
+import { readFileSync } from 'node:fs';
+import { Readable } from 'node:stream';
+import vercelContact from '../api/contact.mjs';
+import { createSiteServer } from '../dev-server.mjs';
+import { NotConfiguredError, deliverMessage } from '../lib/deliver.mjs';
+import { SECURITY_HEADERS } from '../lib/headers.mjs';
 
 const good = {
   name: 'Camille',
@@ -83,6 +88,7 @@ describe('serveur', () => {
     file = join(dir, 'messages.jsonl');
     server = createSiteServer({
       messagesFile: file,
+      env: {},
       rateLimit: { max: 3, windowMs: 60_000 },
       log: (m) => logs.push(m),
     });
@@ -149,5 +155,97 @@ describe('serveur', () => {
   it('limite les envois répétés', async () => {
     const res = await post(good);
     assert.equal(res.status, 429);
+  });
+});
+
+describe('acheminement des messages', () => {
+  const message = {
+    name: 'Camille',
+    email: 'c@exemple.fr',
+    subject: 'test',
+    message: 'Bonjour @everyone !',
+  };
+  const fakeFetch =
+    (calls, status = 200) =>
+    async (url, init) => {
+      calls.push({ url, body: JSON.parse(init.body), headers: init.headers });
+      return { ok: status < 300, status };
+    };
+
+  it('vers un salon Discord, sans jamais déclencher de mention', async () => {
+    const calls = [];
+    const channels = await deliverMessage(message, {
+      env: { CONTACT_DISCORD_WEBHOOK: 'https://discord.example/webhook' },
+      fetchImpl: fakeFetch(calls),
+    });
+    assert.deepEqual(channels, ['discord']);
+    assert.equal(calls[0].url, 'https://discord.example/webhook');
+    assert.deepEqual(calls[0].body.allowed_mentions, { parse: [] });
+    assert.equal(calls[0].body.embeds[0].description, 'Bonjour @everyone !');
+  });
+
+  it('par e-mail (Resend), avec « Répondre » vers le visiteur', async () => {
+    const calls = [];
+    const channels = await deliverMessage(message, {
+      env: { RESEND_API_KEY: 'cle', CONTACT_EMAIL: 'moi@exemple.fr' },
+      fetchImpl: fakeFetch(calls),
+    });
+    assert.deepEqual(channels, ['email']);
+    assert.equal(calls[0].url, 'https://api.resend.com/emails');
+    assert.equal(calls[0].headers.Authorization, 'Bearer cle');
+    assert.deepEqual(calls[0].body.to, ['moi@exemple.fr']);
+    assert.equal(calls[0].body.reply_to, 'c@exemple.fr');
+  });
+
+  it('une erreur du service est remontée (le visiteur peut réessayer)', async () => {
+    await assert.rejects(
+      deliverMessage(message, {
+        env: { CONTACT_DISCORD_WEBHOOK: 'https://x' },
+        fetchImpl: fakeFetch([], 500),
+      }),
+      /500/,
+    );
+  });
+
+  it('en ligne sans configuration : refus explicite, rien n’est perdu en silence', async () => {
+    await assert.rejects(deliverMessage(message, { env: {} }), NotConfiguredError);
+  });
+});
+
+describe('déploiement Vercel', () => {
+  it('vercel.json sert public/ avec les mêmes en-têtes de sécurité', () => {
+    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+    assert.equal(config.outputDirectory, 'public');
+    const headers = Object.fromEntries(config.headers[0].headers.map((h) => [h.key, h.value]));
+    assert.deepEqual(headers, SECURITY_HEADERS);
+  });
+
+  it('la fonction api/contact répond, et signale clairement l’absence de configuration', async () => {
+    const saved = { ...process.env };
+    delete process.env.CONTACT_DISCORD_WEBHOOK;
+    delete process.env.RESEND_API_KEY;
+    try {
+      const req = Readable.from([JSON.stringify({ ...good })]);
+      Object.assign(req, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' },
+        socket: {},
+      });
+      const res = {
+        status: 0,
+        body: '',
+        writeHead(status) {
+          this.status = status;
+        },
+        end(body) {
+          this.body = body;
+        },
+      };
+      await vercelContact(req, res);
+      assert.equal(res.status, 503);
+      assert.match(JSON.parse(res.body).error, /pas encore relié/);
+    } finally {
+      process.env = saved;
+    }
   });
 });

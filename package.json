@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Site vitrine de Cloverhaven (sans dépendance).",
   "scripts": {
-    "start": "node server.mjs",
+    "dev": "node dev-server.mjs",
     "test": "node --test",
     "messages": "node scripts/messages.mjs",
     "favicon": "node scripts/favicon.mjs"

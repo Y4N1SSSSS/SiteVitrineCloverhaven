@@ -1,43 +1,56 @@
 # Site vitrine de Cloverhaven
 
-Site de présentation du jeu, indépendant du jeu lui-même : pages statiques (`public/`) et un petit
-serveur Node **sans aucune dépendance** (`server.mjs`) qui sert les pages et reçoit le formulaire
-de contact.
+Site de présentation du jeu, indépendant du jeu lui-même, **sans aucune dépendance** :
 
-## Lancer
+- `public/` : les pages, servies telles quelles (statique) ;
+- `api/contact.mjs` : la fonction du formulaire sur Vercel ;
+- `lib/` : validation, anti-spam, acheminement des messages (commun à Vercel et au local) ;
+- `dev-server.mjs` : serveur local (développement, ou hébergement sur un serveur classique).
+
+## Lancer en local
 
 ```sh
 cd site-internet
-node server.mjs          # http://localhost:8080 (PORT=… pour changer de port)
-node --test              # tests du formulaire et du serveur
+node dev-server.mjs      # http://localhost:8080 (PORT=… pour changer de port)
+node --test              # tests du formulaire, de l'acheminement et de la config Vercel
 ```
 
-Node 22 ou plus récent. Rien à installer.
+Node 22 ou plus récent. Rien à installer. En local, sans configuration, les messages sont écrits
+dans `data/messages.jsonl` (non commité) : `node scripts/messages.mjs` pour les lire.
 
-## Messages reçus
+## Mettre en ligne sur Vercel
 
-Chaque message valide est ajouté à `data/messages.jsonl` (une ligne JSON par message) et signalé
-dans la console du serveur. Pour les lire :
+1. Le dépôt (ou le dossier choisi comme **Root Directory** dans Vercel) doit contenir ce dossier
+   tel quel : `vercel.json`, `api/`, `lib/`, `public/`… Preset de framework : **Other**, sans
+   commande de build. Vercel sert `public/` et crée la fonction `/api/contact`.
+2. Dire où envoyer les messages (Vercel → projet → Settings → Environment Variables), puis
+   redéployer. Au moins l'un des deux :
+   - **Salon Discord** (le plus simple) : dans Discord, Paramètres du salon → Intégrations →
+     Webhooks → Nouveau webhook → Copier l'URL du webhook ; la coller dans
+     `CONTACT_DISCORD_WEBHOOK`. Chaque message arrive dans le salon.
+   - **E-mail** avec [Resend](https://resend.com) (offre gratuite) : `RESEND_API_KEY` et
+     `CONTACT_EMAIL` (l'adresse qui reçoit). Sans domaine vérifié chez Resend, l'expéditeur
+     par défaut ne peut écrire qu'à l'adresse du compte Resend ; avec un domaine, régler
+     `CONTACT_FROM` (ex. `Cloverhaven <contact@votre-domaine.fr>`). « Répondre » écrit au visiteur.
+3. Tant que rien n'est configuré, le formulaire répond poliment qu'il n'est pas encore relié
+   (rien n'est perdu en silence) ; l'erreur apparaît dans les journaux Vercel.
 
-```sh
-node scripts/messages.mjs
-```
+Modèle des variables : `.env.example`. Les en-têtes de sécurité (CSP stricte, aucun cookie, aucune
+ressource tierce) sont dans `lib/headers.mjs` et recopiés dans `vercel.json` (un test vérifie
+qu'ils restent identiques). `.vercelignore` écarte la vidéo, les tests et les outils.
 
-`data/` n'est **pas** commité : ce sont des données personnelles (voir la politique de
-confidentialité). Supprimez les messages un an au plus après le dernier échange.
+Protections du formulaire : validation côté serveur, champ piège pour les robots, 5 envois par
+adresse IP et par 10 minutes, corps limité à 16 Kio. L'adresse IP n'est jamais conservée. Le
+formulaire fonctionne aussi sans JavaScript (envoi classique, puis page `merci.html`).
 
-Le formulaire fonctionne aussi sans JavaScript (envoi classique, puis page `merci.html`).
-Protections : validation côté serveur, champ piège pour les robots, 5 envois par adresse IP
-et par 10 minutes, corps limité à 16 Kio. L'adresse IP n'est jamais enregistrée.
-
-## Avant la mise en ligne
+## Avant l'ouverture au public
 
 1. **Compléter les mentions légales** (`public/mentions-legales.html`) : tout ce qui est
    surligné en jaune (`class="todo"`) — éditeur, contact, directeur de la publication,
-   hébergeur, transfert hors UE.
-2. Servir le site en **HTTPS** (derrière un proxy, lancer avec `TRUST_PROXY=1` pour que la
-   limite de débit utilise la vraie adresse du visiteur).
-3. Licences des graphismes : les captures montrent des sprites de Kenmi (version gratuite :
+   hébergeur (pour Vercel : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis)
+   et transfert hors UE (Vercel, Discord et Resend sont des services américains : à indiquer
+   dans la politique de confidentialité).
+2. Licences des graphismes : les captures montrent des sprites de Kenmi (version gratuite :
    usage **non commercial**, crédit obligatoire) et d'Anokolisa. Le crédit est en pied de page
    et dans les mentions légales. Si le jeu devient payant, acheter la licence commerciale de
    Kenmi (voir `assets/vendor/README.md`) avant de garder ces images.

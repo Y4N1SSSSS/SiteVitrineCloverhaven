@@ -1,0 +1,6 @@
+# Inutile en ligne : la vidéo et ses sources, les tests, les outils, le serveur local, les messages locaux.
+video/
+test/
+scripts/
+data/
+dev-server.mjs
